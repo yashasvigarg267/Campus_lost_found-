@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Lost &amp; Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="logo">
+        <span class="logo-icon">🔍</span>
+        <span class="logo-text">Campus<strong>Lost&amp;Found</strong></span>
+      </div>
+      <button class="btn btn-primary" onclick="openReportModal()">+ Report an Item</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container text-center">
+      <h1>Lost or Found Something on Campus?</h1>
+      <p class="hero-subtitle">Search the campus community board or post an item to help return it to its owner.</p>
+    </div>
+  </section>
+
+  <!-- Main Content Area -->
+  <main class="container">
+    <!-- Controls: Search & Status Filters -->
+    <div class="filter-card">
+      <div class="search-bar">
+        <span class="search-icon">🔎</span>
+        <input type="text" id="searchInput" placeholder="Search by item name, location, or keyword..." oninput="handleFilterChange()">
+      </div>
+
+      <div class="filter-group">
+        <!-- Status Filter Buttons -->
+        <div class="status-filters" id="statusFilters">
+          <button class="filter-btn active" data-status="all" onclick="setStatusFilter('all')">All Items</button>
+          <button class="filter-btn" data-status="lost" onclick="setStatusFilter('lost')">Lost</button>
+          <button class="filter-btn" data-status="found" onclick="setStatusFilter('found')">Found</button>
+        </div>
+
+        <!-- Category Dropdown Filter -->
+        <div class="category-filter">
+          <label for="categorySelect">Category:</label>
+          <select id="categorySelect" onchange="handleFilterChange()">
+            <option value="All">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Keys & IDs">Keys &amp; IDs</option>
+            <option value="Wallets & Bags">Wallets &amp; Bags</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Books & Notes">Books &amp; Notes</option>
+            <option value="Bottles & Drinkware">Bottles &amp; Drinkware</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Status Line -->
+    <div class="results-header">
+      <span id="resultsCount">Showing items...</span>
+    </div>
+
+    <!-- Items Grid Display -->
+    <div id="itemsGrid" class="items-grid">
+      <!-- Item cards will be rendered dynamically here by script.js -->
+    </div>
+  </main>
+
+  <!-- Item Detail Modal -->
+  <div id="detailModal" class="modal-overlay" onclick="handleBackdropClick(event, 'detailModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="modalBadge" class="badge">Status</span>
+        <button class="close-btn" onclick="closeDetailModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h2 id="modalTitle">Item Name</h2>
+        <div class="modal-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Category</span>
+            <span class="meta-val" id="modalCategory">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Location</span>
+            <span class="meta-val" id="modalLocation">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Date Reported</span>
+            <span class="meta-val" id="modalDate">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Contact / Desk</span>
+            <span class="meta-val" id="modalContact">-</span>
+          </div>
+        </div>
+        <div class="modal-desc-box">
+          <h3>Description:</h3>
+          <p id="modalDescription">-</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeDetailModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Item Modal -->
+  <div id="reportModal" class="modal-overlay" onclick="handleBackdropClick(event, 'reportModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Report an Item</h2>
+        <button class="close-btn" onclick="closeReportModal()">&times;</button>
+      </div>
+      <form id="reportForm" onsubmit="handleReportSubmit(event)">
+        <div class="modal-body form-body">
+          <!-- Item Type Selector -->
+          <div class="form-group">
+            <label>Item Status</label>
+            <div class="type-selection">
+              <label class="radio-label">
+                <input type="radio" name="reportType" value="found" checked>
+                <span>Found Item</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="reportType" value="lost">
+                <span>Lost Item</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Item Title -->
+          <div class="form-group">
+            <label for="itemTitle">Item Name *</label>
+            <input type="text" id="itemTitle" required placeholder="e.g., Blue Tupperware Bottle, Casio FX-991EX Calculator">
+          </div>
+
+          <!-- Category & Date in 2 columns -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="itemCategory">Category</label>
+              <select id="itemCategory">
+                <option value="Electronics">Electronics</option>
+                <option value="Keys & IDs">Keys &amp; IDs</option>
+                <option value="Wallets & Bags">Wallets &amp; Bags</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Books & Notes">Books &amp; Notes</option>
+                <option value="Bottles & Drinkware">Bottles &amp; Drinkware</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="itemDate">Date *</label>
+              <input type="date" id="itemDate" required>
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div class="form-group">
+            <label for="itemLocation">Where was it lost or found? *</label>
+            <input type="text" id="itemLocation" required placeholder="e.g., Computer Lab 2, Library 1st Floor, Cafeteria">
+          </div>
+
+          <!-- Contact / Collection info -->
+          <div class="form-group">
+            <label for="itemContact">Contact Info / Collecting Location *</label>
+            <input type="text" id="itemContact" required placeholder="e.g., Deposited at Guard Desk or Call 9876543210">
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label for="itemDesc">Description &amp; Details</label>
+            <textarea id="itemDesc" rows="3" placeholder="Mention any color, brand, stickers, or distinguishing marks..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeReportModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast">Report submitted successfully!</div>
+
+  <!-- Simple Clean Footer -->
+  <footer class="footer">
+    <div class="container text-center">
+      <p>Campus Lost &amp; Found Portal &bull; College Mini Project</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
